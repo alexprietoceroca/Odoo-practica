@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}Aplicaciones{% endblock %}
+{% block content %}
+<div class="card">
+    <div class="card-header">
+        <h1>Aplicaciones</h1>
+    </div>
+    <div class="card-body">
+        <div class="apps-grid">
+            <div class="app-card" onclick="window.location.href='/contactos'">
+                <div class="app-icon">📇</div>
+                <h3>Contactos</h3>
+                <p>Gestiona tus contactos</p>
+                <span class="badge badge-info">Activo</span>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

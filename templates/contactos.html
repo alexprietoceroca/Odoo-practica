@@ -1,0 +1,143 @@
+{% extends "base.html" %}
+{% block title %}Contactos{% endblock %}
+{% block content %}
+<div class="card">
+    <div class="card-header">
+        <h1>Mis Contactos</h1>
+        <div style="display: flex; gap: 10px;">
+            <button onclick="cambiarVista('tabla')" id="btnTabla" class="btn btn-primary" style="background: #714B67;">Tabla</button>
+            <button onclick="cambiarVista('kanban')" id="btnKanban" class="btn btn-secondary" style="background: #6c757d;">Kanban</button>
+            <a href="{{ url_for('nuevo_contacto') }}" class="btn btn-primary">Nuevo Contacto</a>
+        </div>
+    </div>
+    <div class="card-body">
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-number">{{ contactos|length }}</div>
+                <div class="stat-label">Total Contactos</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number">{{ contactos|selectattr('company')|list|length }}</div>
+                <div class="stat-label">Empresas</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number">{{ contactos|selectattr('email')|list|length }}</div>
+                <div class="stat-label">Con Email</div>
+            </div>
+        </div>
+
+        <!-- Vista Tabla -->
+        <div id="vistaTabla">
+            {% if contactos %}
+            <div class="table-container">
+                <table class="odoo-table">
+                    <thead>
+                        <tr>
+                            <th>Foto</th>
+                            <th>Nombre</th>
+                            <th>Email</th>
+                            <th>Telefono</th>
+                            <th>Empresa</th>
+                            <th>Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for c in contactos %}
+                        <tr>
+                            <td>
+                                {% if c.foto %}
+                                    <img src="{{ url_for('static', filename='fotos/' + c.foto) }}" style="width: 40px; height: 40px; border-radius: 50%; object-fit: cover;">
+                                {% else %}
+                                    <div style="width: 40px; height: 40px; background: #714B67; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: white;">
+                                        {{ c.name[0]|upper if c.name else '?' }}
+                                    </div>
+                                {% endif %}
+                            </div>
+                            <td><strong>{{ c.name }}</strong></div>
+                            <td>{{ c.email or '-' }}</div>
+                            <td>{{ c.phone or '-' }}</div>
+                            <td>{{ c.company or '-' }}</div>
+                            <td class="actions">
+                                <a href="{{ url_for('editar_contacto', id=c.id) }}" class="action-icon edit">Editar</a>
+                                <a href="{{ url_for('eliminar_contacto', id=c.id) }}" class="action-icon delete" onclick="return confirm('Eliminar?')">Eliminar</a>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <div style="text-align: center; padding: 40px;">
+                <p style="margin: 15px 0;">No hay contactos</p>
+                <a href="{{ url_for('nuevo_contacto') }}" class="btn btn-primary">Crear contacto</a>
+            </div>
+            {% endif %}
+        </div>
+
+        <!-- Vista Kanban -->
+        <div id="vistaKanban" style="display: none;">
+            {% if contactos %}
+            <div class="kanban-grid">
+                {% for c in contactos %}
+                <div class="kanban-card">
+                    <div class="kanban-avatar">
+                        {% if c.foto %}
+                            <img src="{{ url_for('static', filename='fotos/' + c.foto) }}" style="width: 80px; height: 80px; border-radius: 50%; object-fit: cover;">
+                        {% else %}
+                            {{ c.name[0]|upper if c.name else '?' }}
+                        {% endif %}
+                    </div>
+                    <h3>{{ c.name }}</h3>
+                    {% if c.company %}
+                    <p class="kanban-company">{{ c.company }}</p>
+                    {% endif %}
+                    {% if c.title %}
+                    <p class="kanban-title">{{ c.title }}</p>
+                    {% endif %}
+                    {% if c.email %}
+                    <p class="kanban-email">{{ c.email }}</p>
+                    {% endif %}
+                    {% if c.phone %}
+                    <p class="kanban-phone">{{ c.phone }}</p>
+                    {% endif %}
+                    {% if c.mobile %}
+                    <p class="kanban-mobile">{{ c.mobile }}</p>
+                    {% endif %}
+                    <div class="kanban-actions">
+                        <a href="{{ url_for('editar_contacto', id=c.id) }}" class="action-icon edit">Editar</a>
+                        <a href="{{ url_for('eliminar_contacto', id=c.id) }}" class="action-icon delete" onclick="return confirm('Eliminar?')">Eliminar</a>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            {% else %}
+            <div style="text-align: center; padding: 40px;">
+                <p style="margin: 15px 0;">No hay contactos</p>
+                <a href="{{ url_for('nuevo_contacto') }}" class="btn btn-primary">Crear contacto</a>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<script>
+    function cambiarVista(vista) {
+        const tabla = document.getElementById('vistaTabla');
+        const kanban = document.getElementById('vistaKanban');
+        const btnTabla = document.getElementById('btnTabla');
+        const btnKanban = document.getElementById('btnKanban');
+        
+        if (vista === 'tabla') {
+            tabla.style.display = 'block';
+            kanban.style.display = 'none';
+            btnTabla.style.background = '#714B67';
+            btnKanban.style.background = '#6c757d';
+        } else {
+            tabla.style.display = 'none';
+            kanban.style.display = 'block';
+            btnTabla.style.background = '#6c757d';
+            btnKanban.style.background = '#714B67';
+        }
+    }
+</script>
+{% endblock %}
